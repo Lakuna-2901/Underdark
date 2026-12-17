@@ -2,20 +2,20 @@ package com.gildorymrp.underdark;
 
 import java.util.Random;
 
-import org.bukkit.Chunk;
 import org.bukkit.Material;
-import org.bukkit.World;
+import org.bukkit.generator.LimitedRegion;
+import org.bukkit.generator.WorldInfo;
 import org.bukkit.generator.BlockPopulator;
 
 public class OrePopulator extends BlockPopulator {
 	
 	private Random random;
 	
-	public OrePopulator(World world) {
-		this.random = new Random(world.getSeed());
+	public OrePopulator(long seed) {
+		this.random = new Random(seed);
 	}
 	
-	private void createPocket(World world, Material oreType, int size, int x, int y, int z) {
+	private void createPocket(LimitedRegion region, Material oreType, int size, int x, int y, int z) {
 		float f = this.random.nextFloat() * 3.141593F;
 
 		double d1 = x + 8 + Math.sin(f) * size / 8.0F;
@@ -54,11 +54,11 @@ public class OrePopulator extends BlockPopulator {
 							for (int i5 = m; i5 <= i2; i5++){
 								double d15 = (i5 + 0.5D - d9) / (d11 / 2.0D);
 
-								if ((d13 * d13 + d14 * d14 + d15 * d15 >= 1.0D) || (world.getBlockAt(i3, i4, i5).getType() != Material.STONE)){
+								if ((d13 * d13 + d14 * d14 + d15 * d15 >= 1.0D) || (!region.isInRegion(i3, i4, i5) || region.getType(i3, i4, i5) != Material.STONE)){
 									continue;
 								}
 
-								world.getBlockAt(i3, i4, i5).setType(oreType);
+								region.setType(i3, i4, i5, oreType);
 							}
 						}
 					}
@@ -68,18 +68,18 @@ public class OrePopulator extends BlockPopulator {
 	}
 
 	@Override
-	public void populate(World world, Random random, Chunk chunk) {
+	public void populate(WorldInfo world, Random random, int chunkX, int chunkZ, LimitedRegion region) {
 		int x, y, z, i;
 
-		int worldChunkX = chunk.getX() * 16;
-		int worldChunkZ = chunk.getZ() * 16;
+		int worldChunkX = chunkX * 16;
+		int worldChunkZ = chunkZ * 16;
 		
 		for (i = 0; i < 10; ++i){
 			x = worldChunkX + this.random.nextInt(16);
 			z = worldChunkZ + this.random.nextInt(16);
 			y = this.random.nextInt(128);
 
-			this.createPocket(world, Material.QUARTZ_ORE, 8, x, y, z);
+			this.createPocket(region, Material.NETHER_QUARTZ_ORE, 8, x, y, z);
 		}
 		
 		for (i = 0; i < 5; ++i){
@@ -87,7 +87,7 @@ public class OrePopulator extends BlockPopulator {
 			z = worldChunkZ + this.random.nextInt(16);
 			y = this.random.nextInt(128);
 
-			this.createPocket(world, Material.EMERALD_ORE, 4, x, y, z);
+			this.createPocket(region, Material.EMERALD_ORE, 4, x, y, z);
 		}
 		
 		for (i = 0; i < 5; ++i){
@@ -95,7 +95,7 @@ public class OrePopulator extends BlockPopulator {
 			z = worldChunkZ + this.random.nextInt(16);
 			y = this.random.nextInt(128);
 
-			this.createPocket(world, Material.GOLD_ORE, 6, x, y, z);
+			this.createPocket(region, Material.GOLD_ORE, 6, x, y, z);
 		}
 		
 		for (i = 0; i < 5; ++i){
@@ -103,7 +103,7 @@ public class OrePopulator extends BlockPopulator {
 			z = worldChunkZ + this.random.nextInt(16);
 			y = this.random.nextInt(128);
 
-			this.createPocket(world, Material.IRON_ORE, 8, x, y, z);
+			this.createPocket(region, Material.IRON_ORE, 8, x, y, z);
 		}
 	}
 
